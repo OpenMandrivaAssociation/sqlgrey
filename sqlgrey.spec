@@ -1,10 +1,10 @@
 Summary:	Postfix grey-listing policy service
 Name:		sqlgrey
 Version:	1.7.6
-Release:	5
+Release:	6
 License:	GPL
 Group:		System/Servers
-URL:		https://sqlgrey.sourceforge.net
+URL:		https://sqlgrey.sourceforge.net/
 Source0:	http://prdownloads.sourceforge.net/sqlgrey/%{name}-%{version}.tar.bz2
 Source1:	sqlgrey.init
 Patch0:         sqlgrey-1.7.4-sqlite.patch
