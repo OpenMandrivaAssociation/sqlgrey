@@ -11,8 +11,6 @@ Patch0:         sqlgrey-1.7.4-sqlite.patch
 Patch1:         sqlgrey-1.7.4-warnings.patch
 Requires(post): rpm-helper
 Requires(preun): rpm-helper
-Requires(pre): rpm-helper
-Requires(postun): rpm-helper
 Requires:	perl-DBD-SQLite
 BuildArch:	noarch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-buildroot
@@ -44,6 +42,7 @@ install -d %{buildroot}%{_initrddir}
 install -d %{buildroot}%{_mandir}/man1
 install -d %{buildroot}%{_localstatedir}/lib/sqlgrey
 install -d %{buildroot}%{_var}/run/sqlgrey
+install -d %{buildroot}%{_sysusersdir}
 
 install -m0755 sqlgrey %{buildroot}%{_sbindir}/
 install -m0755 update_sqlgrey_config %{buildroot}%{_sbindir}/
@@ -54,18 +53,15 @@ install -m0644 etc/clients_fqdn_whitelist %{buildroot}%{_sysconfdir}/sqlgrey/
 install -m0644 etc/dyn_fqdn.regexp %{buildroot}%{_sysconfdir}/sqlgrey/
 install -m0644 etc/smtp_server.regexp %{buildroot}%{_sysconfdir}/sqlgrey/
 #install -m0644 sqlgrey.1 %{buildroot}%{_mandir}/man1/
-
-%pre
-%_pre_useradd sqlgrey %{_localstatedir}/lib/sqlgrey /bin/sh
+cat > %{buildroot}%{_sysusersdir}/sqlgrey.conf << EOF
+u sqlgrey - - %{_localstatedir}/lib/sqlgrey /usr/sbin/nologin
+EOF
 
 %post
 %_post_service sqlgrey
 
 %preun
 %_preun_service sqlgrey
-
-%postun 
-%_postun_userdel sqlgrey
 
 %clean
 rm -rf %{buildroot}
@@ -83,7 +79,7 @@ rm -rf %{buildroot}
 %attr(0755,root,root) %{_sbindir}/update_sqlgrey_config
 %attr(0755,sqlgrey,sqlgrey) %dir %{_localstatedir}/lib/sqlgrey
 %attr(0755,sqlgrey,sqlgrey) %dir %{_var}/run/sqlgrey
-#%attr(0644,root,root) %{_mandir}/man1/sqlgrey.1*
+%{_sysusersdir}/sqlgrey.conf
 
 
 %changelog
